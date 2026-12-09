@@ -1,37 +1,53 @@
-// Hook de eventos: gerencia a lista de eventos e as operações de CRUD.
+// Hook de eventos: consome a API (server/) para o CRUD.
+// Os dados agora vivem no PostgreSQL; o localStorage deixou de ser a fonte de verdade.
 
 import { useState, useEffect } from 'react';
-import { loadEvents, saveEvents } from '../utils/storage';
+import * as api from '../api/events';
 
 export function useEvents() {
   const [events, setEvents] = useState([]);
-  const [loaded, setLoaded] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
-    setEvents(loadEvents());
-    setLoaded(true);
+    let mounted = true;
+
+    async function load() {
+      try {
+        const data = await api.listEvents();
+        if (mounted) {
+          setEvents(data);
+          setError(null);
+        }
+      } catch (e) {
+        if (mounted) setError(e.message);
+      } finally {
+        if (mounted) setLoading(false);
+      }
+    }
+
+    load();
+    return () => {
+      mounted = false;
+    };
   }, []);
 
-  // Persiste a lista sempre que muda (após carregar).
-  useEffect(() => {
-    if (loaded) saveEvents(events);
-  }, [events, loaded]);
-
-  function createEvent(data) {
-    const newEvent = { ...data, id: Date.now().toString() };
-    setEvents((prev) => [...prev, newEvent]);
-    return newEvent;
+  async function createEvent(data) {
+    const created = await api.createEvent(data);
+    setEvents((prev) => [...prev, created]);
+    return created;
   }
 
-  function updateEvent(id, data) {
-    setEvents((prev) =>
-      prev.map((event) => (event.id === id ? { ...event, ...data } : event))
-    );
+  async function updateEvent(id, data) {
+    const updated = await api.updateEvent(id, data);
+    setEvents((prev) => prev.map((event) => (event.id === id ? updated : event)));
+    return updated;
   }
 
-  function deleteEvent(id) {
+  async function deleteEvent(id) {
+    await api.deleteEvent(id);
     setEvents((prev) => prev.filter((event) => event.id !== id));
   }
 
-  return { events, createEvent, updateEvent, deleteEvent };
+  return { events, loading, error, createEvent, updateEvent, deleteEvent };
 }

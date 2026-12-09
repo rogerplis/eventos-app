@@ -6,7 +6,7 @@ import ConfirmDialog from './components/ConfirmDialog';
 import { useEvents } from './hooks/useEvents';
 
 export default function App() {
-  const { events, createEvent, updateEvent, deleteEvent } = useEvents();
+  const { events, loading, error, createEvent, updateEvent, deleteEvent } = useEvents();
   const [showForm, setShowForm] = useState(false);
   const [editingEvent, setEditingEvent] = useState(null);
   const [deletingEvent, setDeletingEvent] = useState(null);
@@ -41,7 +41,11 @@ export default function App() {
       <Navbar onNewEvent={openNewForm} />
 
       <main className="content">
-        {showForm && (
+        {error && <p className="error">{error}</p>}
+
+        {loading && <p className="loading">Carregando eventos…</p>}
+
+        {!loading && !error && showForm && (
           <EventForm
             event={editingEvent}
             onSave={handleSave}
