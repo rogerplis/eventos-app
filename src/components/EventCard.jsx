@@ -5,9 +5,9 @@ export default function EventCard({ event, onEdit, onDelete }) {
 
   return (
     <article className="card">
-      {event.cover && (
+      {event.coverUrl && (
         <div className="card-cover">
-          <img src={event.cover} alt={`Capa de ${event.title}`} loading="lazy" />
+          <img src={event.coverUrl} alt={`Capa de ${event.title}`} loading="lazy" />
         </div>
       )}
 

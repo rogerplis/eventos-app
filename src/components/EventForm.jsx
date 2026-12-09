@@ -7,7 +7,7 @@ const EMPTY_FORM = {
   time: '',
   location: '',
   description: '',
-  cover: '',
+  coverUrl: '',
 };
 
 export default function EventForm({ event, onSave, onCancel }) {
@@ -25,7 +25,7 @@ export default function EventForm({ event, onSave, onCancel }) {
         time: event.time || '',
         location: event.location || '',
         description: event.description || '',
-        cover: event.cover || '',
+        coverUrl: event.coverUrl || '',
       });
     } else {
       setForm(EMPTY_FORM);
@@ -47,7 +47,7 @@ export default function EventForm({ event, onSave, onCancel }) {
     setLoadingCover(true);
     try {
       const { url } = await uploadImage(file);
-      setForm((prev) => ({ ...prev, cover: url }));
+      setForm((prev) => ({ ...prev, coverUrl: url }));
     } catch (err) {
       setCoverError(err.message || 'Não foi possível carregar a imagem.');
     } finally {
@@ -58,7 +58,7 @@ export default function EventForm({ event, onSave, onCancel }) {
   }
 
   function removeCover() {
-    setForm((prev) => ({ ...prev, cover: '' }));
+    setForm((prev) => ({ ...prev, coverUrl: '' }));
     setCoverError('');
   }
 
@@ -83,7 +83,7 @@ export default function EventForm({ event, onSave, onCancel }) {
       time: form.time,
       location: form.location.trim(),
       description: form.description.trim(),
-      cover: form.cover || null,
+      coverUrl: form.coverUrl || null,
     });
   }
 
@@ -95,9 +95,9 @@ export default function EventForm({ event, onSave, onCancel }) {
           <div className="cover-field">
             <span className="cover-label">Imagem de capa</span>
 
-            {form.cover ? (
+            {form.coverUrl ? (
               <div className="cover-preview">
-                <img src={form.cover} alt="Pré-visualização da capa" />
+                <img src={form.coverUrl} alt="Pré-visualização da capa" />
                 <button
                   type="button"
                   className="cover-remove"
