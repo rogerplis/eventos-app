@@ -92,7 +92,11 @@ Preencha o `.env`:
 
 | Variável | Descrição |
 |---|---|
-| `DATABASE_URL` | Conexão PostgreSQL: `postgresql://usuario:senha@host:5432/banco` |
+| `DB_HOST` | Host do PostgreSQL (ex.: `host.docker.internal`) |
+| `DB_PORT` | Porta do PostgreSQL (padrão: 5432) |
+| `DB_USER` | Usuário do banco |
+| `DB_PASSWORD` | Senha do banco |
+| `DB_NAME` | Nome do banco (ex.: `estudo_open`) |
 | `CLOUDINARY_CLOUD_NAME` | Nome do cloud no Cloudinary |
 | `CLOUDINARY_API_KEY` | API key do Cloudinary |
 | `CLOUDINARY_API_SECRET` | API secret do Cloudinary (só no servidor!) |

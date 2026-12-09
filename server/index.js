@@ -1,5 +1,5 @@
 // Servidor de eventos: API CRUD no PostgreSQL + upload de capas para o Cloudinary.
-// O CLOUDINARY_API_SECRET e o DATABASE_URL ficam APENAS aqui (backend).
+// O CLOUDINARY_API_SECRET e as credenciais do banco ficam APENAS aqui (backend).
 //
 // Rotas:
 //   GET    /api/eventos        → lista eventos (ordenados por data/hora)
@@ -20,7 +20,11 @@ import { listEvents, getEvent, createEvent, updateEvent, deleteEvent, assertDb }
 dotenv.config();
 
 const {
-  DATABASE_URL,
+  DB_HOST,
+  DB_PORT,
+  DB_USER,
+  DB_PASSWORD,
+  DB_NAME,
   CLOUDINARY_CLOUD_NAME,
   CLOUDINARY_API_KEY,
   CLOUDINARY_API_SECRET,
@@ -28,8 +32,11 @@ const {
   PORT = 4000,
 } = process.env;
 
-if (!DATABASE_URL) {
-  console.error('❌ Falta DATABASE_URL no .env (copie .env.example e preencha).');
+if (!DB_HOST || !DB_USER || !DB_NAME) {
+  console.error(
+    '❌ Faltam variáveis de banco no .env (copie .env.example e preencha):\n' +
+      '   DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_NAME'
+  );
   process.exit(1);
 }
 

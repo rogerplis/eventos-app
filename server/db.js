@@ -1,12 +1,19 @@
 // Camada de acesso ao PostgreSQL.
-// Conexão via pool (node-postgres) usando DATABASE_URL do .env.
+// Conexão via pool (node-postgres) com campos separados do .env
+// (DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_NAME) — evita parsing de URL.
 // O projeto vai crescer, então as queries ficam isoladas aqui
 // para que novos domínios sigam o mesmo padrão.
 
 import { Pool } from 'pg';
 
 const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
+  host: process.env.DB_HOST,
+  port: Number(process.env.DB_PORT),
+  user: process.env.DB_USER,
+  // String() garante que o driver receba a senha como string
+  // (evita o erro SASL quando a senha vem como número do ambiente).
+  password: String(process.env.DB_PASSWORD ?? ''),
+  database: process.env.DB_NAME,
   // Pequeno pool: servidor único, sem carga alta por enquanto.
   max: 5,
 });
