@@ -7,6 +7,11 @@
 //   POST   /api/eventos        → cria evento
 //   PUT    /api/eventos/:id    → edita evento
 //   DELETE /api/eventos/:id    → exclui evento
+//   GET    /api/pessoas        → lista pessoas (ordenadas por nome)
+//   GET    /api/pessoas/:id    → detalhe de uma pessoa
+//   POST   /api/pessoas        → cria pessoa
+//   PUT    /api/pessoas/:id    → edita pessoa
+//   DELETE /api/pessoas/:id    → exclui pessoa
 //   POST   /api/upload         → upload de imagem (multipart) → Cloudinary
 //   GET    /api/health         → status do servidor e do banco
 
@@ -15,7 +20,11 @@ import cors from 'cors';
 import dotenv from 'dotenv';
 import { v2 as cloudinary } from 'cloudinary';
 import multer from 'multer';
-import { listEvents, getEvent, createEvent, updateEvent, deleteEvent, assertDb } from './db.js';
+import {
+  listEvents, getEvent, createEvent, updateEvent, deleteEvent,
+  listPeople, getPerson, createPerson, updatePerson, deletePerson,
+  assertDb,
+} from './db.js';
 
 dotenv.config();
 
@@ -166,6 +175,89 @@ app.delete('/api/eventos/:id', async (req, res) => {
   } catch (err) {
     console.error('Erro ao excluir evento:', err);
     res.status(500).json({ error: 'Falha ao excluir o evento.' });
+  }
+});
+
+// ---------- Pessoas (PostgreSQL) ----------
+
+// Captura violações de unicidade do Postgres (código 23505) e devolve
+// uma mensagem amigável, sem stacktrace no console.
+function handleDuplicate(err) {
+  if (err?.code === '23505' && /_email_key|email/i.test(err.detail || '')) {
+    return { status: 409, body: { error: 'Este e-mail já está cadastrado.', duplicateEmail: true } };
+  }
+  return null;
+}
+
+function validatePerson(body) {
+  const errors = [];
+  if (!body.name || !String(body.name).trim()) errors.push('Nome é obrigatório.');
+  if (body.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(body.email))) {
+    errors.push('E-mail inválido.');
+  }
+  return errors;
+}
+
+app.get('/api/pessoas', async (req, res) => {
+  try {
+    const people = await listPeople();
+    res.json(people);
+  } catch (err) {
+    console.error('Erro ao listar pessoas:', err);
+    res.status(500).json({ error: 'Falha ao carregar as pessoas.' });
+  }
+});
+
+app.get('/api/pessoas/:id', async (req, res) => {
+  try {
+    const person = await getPerson(req.params.id);
+    if (!person) return res.status(404).json({ error: 'Pessoa não encontrada.' });
+    res.json(person);
+  } catch (err) {
+    console.error('Erro ao buscar pessoa:', err);
+    res.status(500).json({ error: 'Falha ao buscar a pessoa.' });
+  }
+});
+
+app.post('/api/pessoas', async (req, res) => {
+  const errors = validatePerson(req.body);
+  if (errors.length) return res.status(400).json({ errors });
+
+  try {
+    const person = await createPerson(req.body);
+    res.status(201).json(person);
+  } catch (err) {
+    const dupe = handleDuplicate(err);
+    if (dupe) return res.status(dupe.status).json(dupe.body);
+    console.error('Erro ao criar pessoa:', err);
+    res.status(500).json({ error: 'Falha ao criar a pessoa.' });
+  }
+});
+
+app.put('/api/pessoas/:id', async (req, res) => {
+  const errors = validatePerson(req.body);
+  if (errors.length) return res.status(400).json({ errors });
+
+  try {
+    const person = await updatePerson(req.params.id, req.body);
+    if (!person) return res.status(404).json({ error: 'Pessoa não encontrada.' });
+    res.json(person);
+  } catch (err) {
+    const dupe = handleDuplicate(err);
+    if (dupe) return res.status(dupe.status).json(dupe.body);
+    console.error('Erro ao editar pessoa:', err);
+    res.status(500).json({ error: 'Falha ao editar a pessoa.' });
+  }
+});
+
+app.delete('/api/pessoas/:id', async (req, res) => {
+  try {
+    const removed = await deletePerson(req.params.id);
+    if (!removed) return res.status(404).json({ error: 'Pessoa não encontrada.' });
+    res.status(204).end();
+  } catch (err) {
+    console.error('Erro ao excluir pessoa:', err);
+    res.status(500).json({ error: 'Falha ao excluir a pessoa.' });
   }
 });
 

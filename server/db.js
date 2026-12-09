@@ -88,3 +88,55 @@ export async function deleteEvent(id) {
   const { rowCount } = await pool.query('DELETE FROM eventos WHERE id = $1', [id]);
   return rowCount > 0;
 }
+
+// ---------- Pessoas ----------
+
+// Mapeia linha do banco para o objeto usado pelo frontend.
+function rowToPerson(row) {
+  return {
+    id: row.id,
+    name: row.name,
+    email: row.email ?? '',
+    phone: row.phone ?? '',
+    birthDate: row.birth_date instanceof Date ? row.birth_date.toISOString().slice(0, 10) : String(row.birth_date ?? ''),
+    notes: row.notes ?? '',
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  };
+}
+
+export async function listPeople() {
+  const { rows } = await pool.query('SELECT * FROM pessoas ORDER BY name ASC');
+  return rows.map(rowToPerson);
+}
+
+export async function getPerson(id) {
+  const { rows } = await pool.query('SELECT * FROM pessoas WHERE id = $1', [id]);
+  return rows[0] ? rowToPerson(rows[0]) : null;
+}
+
+export async function createPerson({ name, email, phone, birthDate, notes }) {
+  const { rows } = await pool.query(
+    `INSERT INTO pessoas (name, email, phone, birth_date, notes)
+     VALUES ($1, $2, $3, $4, $5)
+     RETURNING *`,
+    [name, email || null, phone || null, birthDate || null, notes || null]
+  );
+  return rowToPerson(rows[0]);
+}
+
+export async function updatePerson(id, { name, email, phone, birthDate, notes }) {
+  const { rows } = await pool.query(
+    `UPDATE pessoas
+     SET name = $1, email = $2, phone = $3, birth_date = $4, notes = $5
+     WHERE id = $6
+     RETURNING *`,
+    [name, email || null, phone || null, birthDate || null, notes || null, id]
+  );
+  return rows[0] ? rowToPerson(rows[0]) : null;
+}
+
+export async function deletePerson(id) {
+  const { rowCount } = await pool.query('DELETE FROM pessoas WHERE id = $1', [id]);
+  return rowCount > 0;
+}

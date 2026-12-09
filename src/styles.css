@@ -363,6 +363,52 @@ body {
   .navbar-logo { width: 32px; height: 32px; font-size: 1rem; }
 }
 
+/* Abas da navbar (Eventos | Pessoas) */
+.navbar-tabs {
+  display: flex;
+  gap: 4px;
+  background: #eef2ff;
+  border-radius: 10px;
+  padding: 3px;
+}
+
+.tab {
+  border: none;
+  background: transparent;
+  padding: 7px 16px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.tab:hover {
+  color: var(--text);
+}
+
+.tab.active {
+  background: var(--surface);
+  color: var(--primary-dark);
+  box-shadow: 0 1px 4px rgba(30, 30, 60, 0.12);
+}
+
+@media (max-width: 480px) {
+  .navbar-inner { flex-wrap: wrap; justify-content: center; }
+  .navbar-tabs { order: 3; width: 100%; justify-content: center; }
+}
+
+/* Card de pessoa (sem capa) */
+.person-card .card-body {
+  padding: 0 16px;
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 /* Capa do evento (card) */
 .card {
   flex-direction: column;
