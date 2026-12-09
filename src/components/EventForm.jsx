@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { fileToCoverDataUrl } from '../utils/image';
+import { uploadImage, isCloudinaryConfigured } from '../utils/cloudinary';
 
 const EMPTY_FORM = {
   title: '',
@@ -46,8 +46,8 @@ export default function EventForm({ event, onSave, onCancel }) {
 
     setLoadingCover(true);
     try {
-      const dataUrl = await fileToCoverDataUrl(file);
-      setForm((prev) => ({ ...prev, cover: dataUrl }));
+      const { url } = await uploadImage(file);
+      setForm((prev) => ({ ...prev, cover: url }));
     } catch (err) {
       setCoverError(err.message || 'Não foi possível carregar a imagem.');
     } finally {
@@ -132,6 +132,12 @@ export default function EventForm({ event, onSave, onCancel }) {
               </label>
             )}
 
+            {!isCloudinaryConfigured() && (
+              <span className="cover-sub" style={{ color: 'var(--danger)' }}>
+                ⚠️ Cloudinary não configurado — defina VITE_CLOUDINARY_CLOUD_NAME e
+                VITE_CLOUDINARY_UPLOAD_PRESET no arquivo .env
+              </span>
+            )}
             {coverError && <span className="error">{coverError}</span>}
           </div>
 
