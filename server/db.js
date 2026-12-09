@@ -4,6 +4,10 @@
 // O projeto vai crescer, então as queries ficam isoladas aqui
 // para que novos domínios sigam o mesmo padrão.
 
+// Carrega o .env ANTES de criar o pool: em ESM os imports são
+// avaliados antes do corpo do index.js, então o dotenv.config()
+// lá chegaría tarde demais e o pool nasceria com undefined.
+import 'dotenv/config';
 import { Pool } from 'pg';
 
 const pool = new Pool({
