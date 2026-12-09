@@ -4,6 +4,11 @@
 import { useState, useEffect } from 'react';
 import * as api from '../api/pessoas';
 
+// Ordena a lista por nome (pt-BR) — usado no create/update.
+function byName(a, b) {
+  return a.name.localeCompare(b.name, 'pt-BR');
+}
+
 export function usePeople() {
   const [people, setPeople] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -32,14 +37,16 @@ export function usePeople() {
 
   async function createPerson(data) {
     const created = await api.createPerson(data);
-    setPeople((prev) => [...prev, created].sort((a, b) => a.name.localeCompare(b.name)));
+    setPeople((prev) => [...prev, created].sort(byName));
     return created;
   }
 
   async function updatePerson(id, data) {
     const updated = await api.updatePerson(id, data);
     setPeople((prev) =>
-      prev.map((person) => (person.id === id ? updated : person)).sort((a, b) => a.name.localeCompare(b.name))
+      prev
+        .map((person) => (person.id === id ? updated : person))
+        .sort(byName)
     );
     return updated;
   }
