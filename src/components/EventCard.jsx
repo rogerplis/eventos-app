@@ -1,7 +1,7 @@
-import { formatDate } from '../utils/format';
+import { formatEventDate } from '../utils/format';
 
 export default function EventCard({ event, onEdit, onDelete }) {
-  const dateInfo = formatDate(event.date, event.time);
+  const dateInfo = formatEventDate(event.date, event.time);
 
   return (
     <article className="card">
