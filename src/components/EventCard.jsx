@@ -5,10 +5,17 @@ export default function EventCard({ event, onEdit, onDelete }) {
 
   return (
     <article className="card">
+      {event.cover && (
+        <div className="card-cover">
+          <img src={event.cover} alt={`Capa de ${event.title}`} loading="lazy" />
+        </div>
+      )}
+
       <div className="card-date">
         <span className="card-day">{dateInfo.day}</span>
         <span className="card-month">{dateInfo.month}</span>
       </div>
+
       <div className="card-body">
         <h3 className="card-title">{event.title}</h3>
         <p className="card-meta">
@@ -21,6 +28,7 @@ export default function EventCard({ event, onEdit, onDelete }) {
           <p className="card-description">{event.description}</p>
         )}
       </div>
+
       <div className="card-actions">
         <button className="btn btn-ghost" onClick={() => onEdit(event)}>
           Editar

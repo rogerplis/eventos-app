@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
+import { fileToCoverDataUrl } from '../utils/image';
 
 const EMPTY_FORM = {
   title: '',
@@ -6,11 +7,15 @@ const EMPTY_FORM = {
   time: '',
   location: '',
   description: '',
+  cover: '',
 };
 
 export default function EventForm({ event, onSave, onCancel }) {
   const [form, setForm] = useState(EMPTY_FORM);
   const [errors, setErrors] = useState({});
+  const [coverError, setCoverError] = useState('');
+  const [loadingCover, setLoadingCover] = useState(false);
+  const fileInputRef = useRef(null);
 
   useEffect(() => {
     if (event) {
@@ -20,16 +25,41 @@ export default function EventForm({ event, onSave, onCancel }) {
         time: event.time || '',
         location: event.location || '',
         description: event.description || '',
+        cover: event.cover || '',
       });
     } else {
       setForm(EMPTY_FORM);
     }
     setErrors({});
+    setCoverError('');
   }, [event]);
 
   function handleChange(field, value) {
     setForm((prev) => ({ ...prev, [field]: value }));
     setErrors((prev) => ({ ...prev, [field]: undefined }));
+  }
+
+  async function handleCoverChange(e) {
+    const file = e.target.files?.[0];
+    setCoverError('');
+    if (!file) return;
+
+    setLoadingCover(true);
+    try {
+      const dataUrl = await fileToCoverDataUrl(file);
+      setForm((prev) => ({ ...prev, cover: dataUrl }));
+    } catch (err) {
+      setCoverError(err.message || 'Não foi possível carregar a imagem.');
+    } finally {
+      setLoadingCover(false);
+      // Limpa o input para permitir re-selecionar o mesmo arquivo
+      if (fileInputRef.current) fileInputRef.current.value = '';
+    }
+  }
+
+  function removeCover() {
+    setForm((prev) => ({ ...prev, cover: '' }));
+    setCoverError('');
   }
 
   function validate() {
@@ -53,6 +83,7 @@ export default function EventForm({ event, onSave, onCancel }) {
       time: form.time,
       location: form.location.trim(),
       description: form.description.trim(),
+      cover: form.cover || null,
     });
   }
 
@@ -61,6 +92,49 @@ export default function EventForm({ event, onSave, onCancel }) {
       <div className="modal" onClick={(e) => e.stopPropagation()}>
         <h2>{event ? '✏️ Editar evento' : '➕ Novo evento'}</h2>
         <form onSubmit={handleSubmit} noValidate>
+          <div className="cover-field">
+            <span className="cover-label">Imagem de capa</span>
+
+            {form.cover ? (
+              <div className="cover-preview">
+                <img src={form.cover} alt="Pré-visualização da capa" />
+                <button
+                  type="button"
+                  className="cover-remove"
+                  onClick={removeCover}
+                  title="Remover capa"
+                >
+                  ✕
+                </button>
+              </div>
+            ) : (
+              <label className="cover-dropzone">
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  onChange={handleCoverChange}
+                  hidden
+                />
+                {loadingCover ? (
+                  <span className="cover-hint">Carregando imagem...</span>
+                ) : (
+                  <>
+                    <span className="cover-icon">🖼️</span>
+                    <span className="cover-hint">
+                      Clique para escolher uma imagem
+                    </span>
+                    <span className="cover-sub">
+                      JPG, PNG, WebP — redimensionada automaticamente
+                    </span>
+                  </>
+                )}
+              </label>
+            )}
+
+            {coverError && <span className="error">{coverError}</span>}
+          </div>
+
           <label>
             Título *
             <input
