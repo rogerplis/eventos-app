@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import Header from './components/Header';
+import Navbar from './components/Navbar';
 import EventList from './components/EventList';
 import EventForm from './components/EventForm';
 import ConfirmDialog from './components/ConfirmDialog';
@@ -38,7 +38,7 @@ export default function App() {
 
   return (
     <div className="app">
-      <Header onNewEvent={openNewForm} />
+      <Navbar onNewEvent={openNewForm} />
 
       <main className="content">
         {showForm && (
